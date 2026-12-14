@@ -5,10 +5,13 @@
 
 #include <iostream>
 #include <fstream>
+#include <filesystem>
 #include "TObject.h"
 #include "TString.h"
+#include "TFile.h"
+#include "TF2.h"
+#include "TParameter.h"
 #include "TOF_Constants.h"
-//#include "TOF_TdcQdcCalibration.h"
 #include "TOF_ChannelConversion.h"
 
 
@@ -82,6 +85,9 @@ class TOF_TdcQdcCalibration : public TObject
 		void printTdcCalibTable( uint32_t absChannelID );
 		void printQdcCalibTable( uint32_t absChannelID );
 		void printCalibTable( uint32_t absChannelID );
+
+		std::array<double,2> getAsicTemp( std::string fname );
+		int readQdcCalibAtTemp( std::string fRootPath, std::string fTempLogPath ); //, int chipID0 );
 
 	public:
 		//std::vector<uint8_t> getChipIDChannelID( uint32_t absChannelID );

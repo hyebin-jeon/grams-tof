@@ -71,17 +71,28 @@ double TOF_TdcQdcCalibration::getA2( uint8_t chipID, uint32_t channelID, uint8_t
 
 int TOF_TdcQdcCalibration::readTdcCalib( std::string fname )
 {
-  TString tdcPath = fname;
-  TString glibDir = gSystem->Getenv("GLIB");
+	auto calib_path = std::filesystem::path( fname ); 
+	if (!std::filesystem::exists(calib_path))
+	{
+		std::cerr << "[ERR ] No Such File for TDC calibration" << std::endl;
+		return TOF_ERR;
+	}
 
-  if (tdcPath.IsWhitespace()) {
-    tdcPath = Form("%s/config/tdc_calibration.tsv", glibDir.Data());
-  }
-	printf("[INFO] Load TDC calibration: %s\n", tdcPath.Data());
+	if( calib_path.extension()!=".tsv") {
+		std::cerr << "[ERR ] Wrong TDC calibration file format. Provide .tsv file" << std::endl;
+		return TOF_ERR;
+	}
+   //TString tdcPath = fname;
+   //TString glibDir = gSystem->Getenv("GLIB");
 
-  std::ifstream fin( tdcPath.Data() );
+   //if (tdcPath.IsWhitespace()) {
+   //  tdcPath = Form("%s/config/tdc_calibration.tsv", glibDir.Data());
+   //}
+	printf("[INFO] Load TDC calibration: %s\n", fname.c_str());
+
+  std::ifstream fin( fname.c_str() );
 	if( ! fin.is_open() ) {
-		std::cout<< Form( "[ERR] TDC calibration file does not exist.Exit(): %s", tdcPath.Data() ) << std::endl;
+		std::cout<< Form( "[ERR] TDC calibration file does not exist.Exit(): %s", fname.c_str() ) << std::endl;
 		return TOF_ERR;
 	}
  
@@ -89,6 +100,7 @@ int TOF_TdcQdcCalibration::readTdcCalib( std::string fname )
   std::stringstream ssLine;
 	const int line0 = 1;
   int wordN{0}, lineN{0};
+	int ndata{0};
   unsigned short portID, slaveID, chipID, channelID, tacID;
   double t0, a0, a1, a2;
   char branch;
@@ -117,7 +129,7 @@ int TOF_TdcQdcCalibration::readTdcCalib( std::string fname )
 			else if( wordN==8 ) a1        = std::atof( word.c_str() );
 			else if( wordN==9 ) a2        = std::atof( word.c_str() );
 			else 
-				if(fVerbose>=0) std::cout << "[Warning] Too Many Scan Parameter values.. sWord: " << word << std::endl;
+				if(fVerbose>0) std::cout << "[Warning] Too Many Scan Parameter values.. sWord: " << word << std::endl;
 
 			wordN++;
 		}
@@ -136,26 +148,38 @@ int TOF_TdcQdcCalibration::readTdcCalib( std::string fname )
     }
 
 		lineN++;
+		ndata++;
 	}
 
-  //std::cout << Form( "TDC Calibration Data (%d lines) Loaded.", ndata ) << std::endl;
-	return 1;
+  if( fVerbose>0 ) std::cout << Form( "[DEBUG] TDC Calibration Data (%d lines) Loaded.", ndata ) << std::endl;
+	return TOF_GOOD;
 }
 
 int TOF_TdcQdcCalibration::readQdcCalib( std::string fname )
 {
-  TString qdcPath = fname;
-  TString glibDir = gSystem->Getenv("GLIB");
-  
-	if (qdcPath.IsWhitespace()) {
-    qdcPath = Form("%s/config/qdc_calibration.tsv", glibDir.Data());
-  }
+	auto calib_path = std::filesystem::path( fname ); 
+	if (!std::filesystem::exists(calib_path))
+	{
+		std::cerr << "[ERR ] No Such File for QDC calibration" << std::endl;
+		return TOF_ERR;
+	}
 
-  printf("[INFO] Load QDC calibration: %s\n", qdcPath.Data());
+	if( calib_path.extension()!=".tsv") {
+		std::cerr << "[ERR ] Wrong QDC calibration file format. Provide .tsv file" << std::endl;
+		return TOF_ERR;
+	}
+  //TString qdcPath = fname;
+  //TString glibDir = gSystem->Getenv("GLIB");
+  //
+  //if (qdcPath.IsWhitespace()) {
+  //  qdcPath = Form("%s/config/qdc_calibration.tsv", glibDir.Data());
+  //}
 
-  std::ifstream fin( qdcPath.Data() );
+  printf("[INFO] Load QDC calibration: %s\n", fname.c_str());
+
+  std::ifstream fin( fname.c_str() );
 	if( ! fin.is_open() ) {
-		std::cout<< Form( "[ERR] QDC calibration file does not exist.Exit(): %s", qdcPath.Data() ) << std::endl;
+		std::cout<< Form( "[ERR] QDC calibration file does not exist.Exit(): %s", fname.c_str() ) << std::endl;
 		return TOF_ERR;
 	}
 
@@ -163,6 +187,7 @@ int TOF_TdcQdcCalibration::readQdcCalib( std::string fname )
   std::stringstream ssLine;
 	const int line0 = 1;
   int wordN{0}, lineN{0};
+	int ndata{0};
 
   unsigned short portID, slaveID, chipID, channelID, tacID;
   double p0, p1, p2, p3, p4, p5, p6, p7, p8, p9;
@@ -196,12 +221,11 @@ int TOF_TdcQdcCalibration::readQdcCalib( std::string fname )
 			else if( wordN==13 ) p8        = std::stof( word );
 			else if( wordN==14 ) p9        = std::stof( word );
 			else
-				if(fVerbose>=0) std::cout << "[Warning] Too Many Scan Parameter values.. sWord: " << word << std::endl;
+				if(fVerbose>0) std::cout << "[Warning] Too Many Scan Parameter values.. sWord: " << word << std::endl;
 
 			wordN++;
 		}
   
-    //    std::cout << Form( "%u %u", chipID, channelID ) << std::endl;
     P0[chipID][channelID][tacID] = p0;
     P1[chipID][channelID][tacID] = p1;
     P2[chipID][channelID][tacID] = p2;
@@ -215,9 +239,10 @@ int TOF_TdcQdcCalibration::readQdcCalib( std::string fname )
 		//std::cout << "[QDC calib] P0: " << p0 << std::endl;
 
 		lineN++;
+		ndata++;
 	}
 
-  //std::cout << Form( "QDC Calibration Data (%d lines) Loaded.", ndata ) << std::endl;
+  if(fVerbose>0) std::cout << Form( "QDC Calibration Data (%d lines) Loaded.", ndata ) << std::endl;
 	return 1;
 }
 
@@ -386,8 +411,6 @@ void TOF_TdcQdcCalibration::printTdcCalibTable( uint32_t absChannelID )
 //double TOF_TdcQdcCalibration::getTime( TOF_TdcQdcCalibration *calp, unsigned int cid, unsigned short tid, long long fid, unsigned short tcoarse, unsigned short tfine )
 double TOF_TdcQdcCalibration::getCalibratedTime_T( uint32_t absChannelID, uint8_t tacID, long long frameID, unsigned short tcoarse, unsigned short tfine )
 {
-	//auto chipID    = getChipID   ( absChannelID );
-	//auto channelID = getChannelID( absChannelID );
 	auto chipID    = (TOF_ChannelConversion::getInstance())->getAsicID   ( absChannelID );
 	auto channelID = (TOF_ChannelConversion::getInstance())->getChannelID( absChannelID );
 
@@ -407,8 +430,6 @@ double TOF_TdcQdcCalibration::getCalibratedTime_T( uint32_t absChannelID, uint8_
 /// this function for E branch is valid when ToT mode
 double TOF_TdcQdcCalibration::getCalibratedTime_E( uint32_t absChannelID, uint8_t tacID, long long frameID, unsigned short ecoarse, unsigned short efine )
 {
-	//auto chipID    = getChipID   ( absChannelID );
-	//auto channelID = getChannelID( absChannelID );
 	auto chipID    = (TOF_ChannelConversion::getInstance())->getAsicID   ( absChannelID );
 	auto channelID = (TOF_ChannelConversion::getInstance())->getChannelID( absChannelID );
 
@@ -427,8 +448,6 @@ double TOF_TdcQdcCalibration::getCalibratedTime_E( uint32_t absChannelID, uint8_
 //double getEnergy( TOF_TdcQdcCalibration *calp, unsigned int cid, unsigned short tid, long long fid, unsigned short ecoarse, unsigned short efine, double time )
 double TOF_TdcQdcCalibration::getEnergy( uint32_t absChannelID, uint8_t tacID, long long frameID, unsigned short ecoarse, unsigned short efine, double time )
 {
-	//auto chipID    = getChipID   ( absChannelID );
-	//auto channelID = getChannelID( absChannelID );
 	auto chipID    = (TOF_ChannelConversion::getInstance())->getAsicID   ( absChannelID );
 	auto channelID = (TOF_ChannelConversion::getInstance())->getChannelID( absChannelID );
 	
@@ -536,28 +555,121 @@ double TOF_TdcQdcCalibration::getCalibratedQDC( uint32_t absChannelID, uint8_t t
   return rval; 
 }
 
-/*
-std::vector<uint8_t> TOF_TdcQdcCalibration::getChipIDChannelID( uint32_t absChannelID )
+///////////////////////////////////////////////////////////////////////////////////////
+/// --------------------------------------------------------------------------------///
+/// ASIC-temp dependent ASIC parameters
+/// --------------------------------------------------------------------------------///
+///////////////////////////////////////////////////////////////////////////////////////
+std::array<double,2> TOF_TdcQdcCalibration::getAsicTemp( std::string fname )
 {
-	//uint8_t portID    = (absChannelID >> 17) & 0x1F; 
-  //uint8_t slaveID   = (absChannelID >> 12) & 0x1F;
-  uint8_t asicID    = (absChannelID >> 6)  & 0x3F; // 0 to 15
-  uint8_t channelID = (absChannelID >> 0)  & 0x3F; // 0 to 63
+  std::array<double,2> rval = {-99, -99};
+  std::ifstream fin( fname.c_str() );
+  if( !fin.is_open() ) {
+    std::cout << Form("[ERR] Temperature log does not exist: %s", fname.c_str()) << std::endl;
+    return rval;
+  }
 
-	std::vector<uint8_t> reval = { asicID, channelID };
+  std::string sLine, word;
+  std::stringstream ssLine;
+	
+	const int line0 = 7;
+	const int colA0 = 2;
+	const int colA1 = 4;
+  int wordN{0}, lineN{0};
+	int nDataRow;
+	double sum_A0{0};
+	double sum_A1{0};
 
-	return reval;
+	/// read line by line
+  while( std::getline(fin, sLine) )
+  {
+		if( sLine.empty() ) continue;
+		ssLine.str(sLine);
+		ssLine.clear();
+
+		if( lineN< line0 ) {lineN++; continue;}
+		if( sLine.empty() ) continue;
+
+		/// break a line to words
+		/// the scan param table should use '\t' to separate variables
+    wordN=0;
+    while( std::getline(ssLine, word, '\t') ) 
+    {   
+			if     ( wordN==colA0 ) sum_A0 += std::stod( word );
+			else if( wordN==colA1 ) sum_A1 += std::stod( word );
+			wordN++;
+		}
+		lineN++;
+		nDataRow++;
+	}
+
+	if( nDataRow==0 ) {
+		std::cout << Form("[ERR] No temperature data in: %s", fname.c_str()) << std::endl;
+    return rval;
+  }
+
+	rval = { sum_A0/nDataRow, sum_A1/nDataRow };
+	if( fVerbose>0 ) {
+		std::cout << Form("[INFO] ASIC temps from %s: A0= %.2f, A1= %.2f", fname.c_str(), sum_A0, sum_A1) << std::endl;
+	}
+
+	return rval;
 }
 
-/// chip Id = 0 to 15
-uint8_t TOF_TdcQdcCalibration::getChipID( uint32_t absChannelID )
+
+
+int TOF_TdcQdcCalibration::readQdcCalibAtTemp( std::string fRootPath, std::string fTempLogPath ) //, int chipID0 )
 {
-	return getChipIDChannelID( absChannelID ).at(0);
+	std::cout << "[DEBUG] TOF_TdcQdcCalibration::readQdcCalibAtTemp()" << std::endl;
+
+	auto temps_asic = getAsicTemp( fTempLogPath );
+  if( temps_asic[0] == -99 ) {
+		std::cout << "[WARN] Reading ASIC Temp log FAILED" << std::endl;
+		return TOF_ERR;
+	}
+
+  TFile fin( fRootPath.c_str(), "read" );
+  if( fin.IsZombie() ) {
+    std::cout << Form("[ERR] QDC temp-dep calibration file does not exist: %s", fRootPath.c_str()) << std::endl;
+    return TOF_ERR;
+  }
+  printf("[INFO] Load QDC temp-dep calibration: %s\n", fRootPath.c_str());
+
+	auto chipID0_par = (TParameter<int>*) fin.Get("chipID0");
+	if( !chipID0_par ) {
+		std::cout << Form("[ERR ] chipID0 is not found in %s", fRootPath.c_str()) << std::endl;
+		return TOF_ERR;
+	}
+	auto chipID0 = chipID0_par->GetVal();
+
+  for( int idx=0; idx<128; idx++ ) {
+    auto fn = (TF2*) fin.Get( Form("fn_ch%03d", idx) );
+    if( !fn ) continue;
+
+		int chipIdx = idx/64;
+    int chipID  = chipID0 + chipIdx;
+    int chanID  = idx%64; // [0-63] channel ID in a ASIC
+
+		double T = temps_asic.at(chipIdx);
+
+    double p0 = fn->GetParameter(0) + fn->GetParameter(1)*T;   // = fn->Eval(T, 0)
+    double p1 = fn->GetParameter(2) + fn->GetParameter(3)*T;   // = fn->Eval(T, 1) - fn->Eval(T, 0)
+
+    for( int tacID=0; tacID<fNbOfTac; tacID++ ) {
+      P0[chipID][chanID][tacID] = p0;
+      P1[chipID][chanID][tacID] = p1;
+      P2[chipID][chanID][tacID] = 0;   
+      P3[chipID][chanID][tacID] = 0;   
+      P4[chipID][chanID][tacID] = 0;   
+      P5[chipID][chanID][tacID] = 0;   
+      P6[chipID][chanID][tacID] = 0;   
+      P7[chipID][chanID][tacID] = 0;   
+      P8[chipID][chanID][tacID] = 0;   
+      P9[chipID][chanID][tacID] = 0;   
+    }
+  }
+  fin.Close();
+
+  return TOF_GOOD;
 }
 
-/// channel ID = 0-63
-uint8_t TOF_TdcQdcCalibration::getChannelID( uint32_t absChannelID )
-{
-	return getChipIDChannelID( absChannelID ).at(1);
-}
-*/

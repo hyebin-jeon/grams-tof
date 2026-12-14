@@ -22,7 +22,8 @@ using namespace std;
 bool runConvertStg1ToStg2(const std::string& inputFile, 
                           const std::string& outputBase, 
                           const std::string& tdc_cal, 
-                          const std::string& qdc_cal )
+                          const std::string& qdc_cal,
+                          const std::string& asic_temp_log )
 {
   
 	/// output naming
@@ -41,7 +42,7 @@ bool runConvertStg1ToStg2(const std::string& inputFile,
 
 	/// Class setup
 	auto theConvStg = TOF_ConvertStg1toStg2::getInstance();
-	theConvStg->convertStg1ToStg2( inputFile_c, output, tdc_cal.c_str(), qdc_cal.c_str() );
+	theConvStg->convertStg1ToStg2( inputFile_c, output, tdc_cal.c_str(), qdc_cal.c_str(), asic_temp_log.c_str() );
 
   return true;
 }

@@ -24,7 +24,7 @@ int TOF_ConvertStg1toStg2::addBranches()
 {
 
 	if( !fStg1->getTTree() ) {
-		std::cerr << "[ERR] TOF_ConvertStg1toStg2::addTimestampBranches() | fStg1->getTTree() is NULL." << std::endl;
+		std::cerr << "[ERR ] TOF_ConvertStg1toStg2::addTimestampBranches() | fStg1->getTTree() is NULL." << std::endl;
 		return TOF_ERR;
 	}
 
@@ -52,16 +52,16 @@ int TOF_ConvertStg1toStg2::addBranches()
 		fStg1->getEntry(i);
 
 		auto step1     = fStg1->getStep1()    ;
-    auto step2     = fStg1->getStep2()    ;
-    auto stepBegin = fStg1->getStepBgin() ;
-    auto stepEnd   = fStg1->getStepEnd()  ;
-    auto frameID   = fStg1->getFrameID()  ;
-    auto channelID = fStg1->getChannelID();
-    auto tacID     = fStg1->getTacID()    ;
-    auto tCoarse   = fStg1->getTCoarse()  ;
-    auto eCoarse   = fStg1->getECoarse()  ;
-    auto tFine     = fStg1->getTFine()    ;
-    auto eFine     = fStg1->getEFine()    ;
+    	auto step2     = fStg1->getStep2()    ;
+    	auto stepBegin = fStg1->getStepBgin() ;
+    	auto stepEnd   = fStg1->getStepEnd()  ;
+    	auto frameID   = fStg1->getFrameID()  ;
+    	auto channelID = fStg1->getChannelID();
+    	auto tacID     = fStg1->getTacID()    ;
+    	auto tCoarse   = fStg1->getTCoarse()  ;
+    	auto eCoarse   = fStg1->getECoarse()  ;
+    	auto tFine     = fStg1->getTFine()    ;
+    	auto eFine     = fStg1->getEFine()    ;
 
 		/// apply the calibration 
 		double tdc_cal(0);
@@ -99,27 +99,27 @@ int TOF_ConvertStg1toStg2::addBranches()
 		if (cpuNsec >= 1000000000LL) {
         cpuSec += cpuNsec / 1000000000LL;
         cpuNsec %= 1000000000LL;
-    }
+    	}
 
 		ts_cpu.SetSec( cpuSec );
 		ts_cpu.SetNanoSec( cpuNsec );
 
 		fStg2->setStep1        ( step1     );
-    fStg2->setStep2        ( step2     );
-    fStg2->setStepBgin     ( stepBegin );
-    fStg2->setStepEnd      ( stepEnd   );
-    fStg2->setFrameID      ( frameID   );
-    fStg2->setChannelID    ( channelID );
+    	fStg2->setStep2        ( step2     );
+    	fStg2->setStepBgin     ( stepBegin );
+    	fStg2->setStepEnd      ( stepEnd   );
+    	fStg2->setFrameID      ( frameID   );
+    	fStg2->setChannelID    ( channelID );
 		fStg2->setConnID_FebD  ( connID_D  );
 		fStg2->setConnID_FebS  ( connID_S  );
 		fStg2->setPaddleIdx    ( paddleIdx );
-    fStg2->setTacID        ( tacID     );
-    fStg2->setTCoarse      ( tCoarse   );
-    fStg2->setECoarse      ( eCoarse   );
-    fStg2->setTFine        ( tFine     );
-    fStg2->setEFine        ( eFine     );
-    fStg2->setCalibratedTdc( tdc_cal   );
-    fStg2->setCalibratedQdc( qdc_cal   );
+    	fStg2->setTacID        ( tacID     );
+    	fStg2->setTCoarse      ( tCoarse   );
+    	fStg2->setECoarse      ( eCoarse   );
+    	fStg2->setTFine        ( tFine     );
+    	fStg2->setEFine        ( eFine     );
+    	fStg2->setCalibratedTdc( tdc_cal   );
+    	fStg2->setCalibratedQdc( qdc_cal   );
 		fStg2->setTimeStampCPU ( &ts_cpu   );
 
 		fStg2->fillTTree(); 
@@ -141,16 +141,16 @@ int TOF_ConvertStg1toStg2::loadCalibration( const std::string kTdcPath, const st
 		
 		std::string dir_config = GRAMS_TOF_Config::instance().getConfigDir();
 		if( kTdcPath.empty() ) fTdcPath = dir_config + "/tdc_calibration.tsv";
-	  if( kQdcPath.empty() ) fQdcPath = dir_config + "/qdc_calibration.tsv";
+		if( kQdcPath.empty() ) fQdcPath = dir_config + "/qdc_calibration.tsv";
 	}
 			
-	fCalib = TOF_TdcQdcCalibration::getInstance();
+	if( !fCalib ) fCalib = TOF_TdcQdcCalibration::getInstance();
 	return fCalib->readCalibrationFiles( fTdcPath, fQdcPath );
 }
 
 int TOF_ConvertStg1toStg2::loadCalibration( const std::string kDirPath ) 
 {
-  std::string calibDirPath;
+	std::string calibDirPath;
   
 	if( kDirPath.empty() ) 
     calibDirPath = GRAMS_TOF_Config::instance().getConfigDir();
@@ -158,19 +158,57 @@ int TOF_ConvertStg1toStg2::loadCalibration( const std::string kDirPath )
 		calibDirPath = kDirPath;
 	
 	if( !std::filesystem::is_directory( calibDirPath ) ) {
-		std::cout << "[ERR] TOF_ConvertStg1toStg2::convertStg1ToStg2_wCalibDir() - Provide a calibration DIRECTORY path" << std::endl;
+		std::cout << "[ERR ] TOF_ConvertStg1toStg2::convertStg1ToStg2_wCalibDir() - Provide a calibration DIRECTORY path" << std::endl;
 		return TOF_ERR;
 	}
 			
-	fCalib = TOF_TdcQdcCalibration::getInstance();
+	if( !fCalib ) fCalib = TOF_TdcQdcCalibration::getInstance();
 	return fCalib->readCalibrationFiles( calibDirPath );
 }
 
-void TOF_ConvertStg1toStg2::convertStg1ToStg2( const char* kPathStg1, const char* kPathStg2, const char* tdc_cal_tsv, const char* qdc_cal_tsv  )
+int TOF_ConvertStg1toStg2::loadCalibration( const std::string kTdcPath, const std::string kQdcRootPath, const std::string kTempPath )
 {
-	/// load calibration files
-	if( !fCalib ) loadCalibration(tdc_cal_tsv, qdc_cal_tsv);
+	std::cout << "[DEBUG] TOF_ConvertStg1toStg2::loadCalibration()" << std::endl;
+	auto tdc_path = std::filesystem::path( kTdcPath );
+	auto qdc_path = std::filesystem::path( kQdcRootPath );
 
+	/// file existence
+	if( !std::filesystem::exists(qdc_path) ) {
+		std::cerr << "[ERR ] No Such File for QDC calibration" << std::endl;
+		return TOF_ERR;
+	}
+	if( !std::filesystem::exists(tdc_path) ) {
+		std::cerr << "[ERR ] No Such File for TDC calibration" << std::endl;
+		return TOF_ERR;
+	}
+
+	/// only ROOT file for qdc calib
+	if( qdc_path.extension()!=".root" ) {
+		std::cerr << "[ERR ] Incorrect QDC calibration input. Provide a ROOT file" << std::endl;
+		return TOF_ERR;
+	}
+
+	/// load TDC first
+	int tdc_okay{0};
+	if     ( tdc_path.extension()==".tsv" ) tdc_okay = fCalib->readTdcCalib( kTdcPath );
+	else if( tdc_path.extension()==".root") 
+	{
+		std::cout << "[ERR ] TDC.root is not ready yet. Sorry."  << std::endl;
+	}
+
+	/// load QDC
+	if( !fCalib ) fCalib = TOF_TdcQdcCalibration::getInstance();
+	auto qdc_okay = fCalib->readQdcCalibAtTemp( kQdcRootPath, kTempPath );
+
+	if( tdc_okay==TOF_GOOD && qdc_okay==TOF_GOOD ) return TOF_GOOD;
+	else return TOF_ERR;
+	
+}
+
+
+void TOF_ConvertStg1toStg2::writeStg2( const char* kPathStg1, const char* kPathStg2 )
+{
+	std::cout << "[INFO] Write Stg2." << std::endl;
 	if( !fStg1 ) setClassStg1();
 	if( !fStg2 ) setClassStg2();
 
@@ -191,13 +229,53 @@ void TOF_ConvertStg1toStg2::convertStg1ToStg2( const char* kPathStg1, const char
 	if( fStg2->getTFile()->GetListOfKeys()->GetEntries()>1 ) fStg2->getTFile()->Purge();
 	std::cout << "[INFO] Stg2 File Generated With Timestamp: " << fStg2->getFilePath() << std::endl;
 	fStg2->closeTFile();
- 
-  delete fStg1; 
-  fStg1 = nullptr;
+  
+	delete fStg1; 
+	fStg1 = nullptr;
     
-  delete fStg2; 
-  fStg2 = nullptr;
+	delete fStg2; 
+	fStg2 = nullptr;
+}
 
+
+
+//void TOF_ConvertStg1toStg2::convertStg1ToStg2( const char* kPathStg1, const char* kPathStg2, const char* tdc_cal_tsv, const char* qdc_cal_tsv  )
+//{
+//	/// load calibration files
+//	if( !fCalib ) loadCalibration(tdc_cal_tsv, qdc_cal_tsv);
+//
+//	/// write stage2 root
+//	writeStg2( kPathStg1, kPathStg2 );
+//
+//	return;
+//}
+
+////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////
+/// Apply ASIC-temp-dependent calibration
+
+void TOF_ConvertStg1toStg2::convertStg1ToStg2( const char* kPathStg1, const char* kPathStg2, const char* tdc_cal_path, const char* qdc_cal_path, const char* temp_path  )
+{
+	if( !fCalib ) fCalib = TOF_TdcQdcCalibration::getInstance();
+	fCalib->setVerbose(2);
+	
+	int okay{TOF_ERR};
+
+	/// in case temp_path is not given
+	if( strcmp(temp_path, "")==0 ) {
+		okay = loadCalibration( tdc_cal_path, qdc_cal_path );
+	}
+	else {
+		std::cout<< "[INFO] Use temp-dependent ASIC calibration parameters" << std::endl;
+		okay = loadCalibration( tdc_cal_path, qdc_cal_path, temp_path );
+	}
+
+	if( okay!=TOF_GOOD ) {
+		std::cerr << "[ERR ] Failed to load calibration. Stop." << std::endl;
+		return;
+	}
+	
+	writeStg2( kPathStg1, kPathStg2 );
 	return;
 }
 

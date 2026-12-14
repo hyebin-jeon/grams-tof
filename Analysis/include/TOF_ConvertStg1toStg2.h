@@ -55,9 +55,13 @@ class TOF_ConvertStg1toStg2 : public TObject
 
 		int  loadCalibration( const std::string kDirPath );
     int  loadCalibration( const std::string kTdcPath, const std::string kQdcPath );
+		int  loadCalibration( const std::string kTdcPath, const std::string kQdcRootPath, const std::string kTempPath );
 
-		void convertStg1ToStg2( const char* kPathStg1, const char* kPathStg2="", const char* tdc_cal_tsv="", const char* qdc_cal_tsv=""); 
+		void writeStg2( const char* kPathStg1, const char* kPathStg2 );
 		
+		//void convertStg1ToStg2( const char* kPathStg1, const char* kPathStg2, const char* tdc_cal_tsv, const char* qdc_cal_tsv); 
+		void convertStg1ToStg2( const char* kPathStg1, const char* kPathStg2="", const char* tdc_cal_tsv="", const char* qdc_cal_tsv="", const char* temp_log=""); 
+
 		TOF_TreeDataStg1* getStg1() {return fStg1; };
 		TOF_TreeDataStg2* getStg2() {return fStg2; };
 
